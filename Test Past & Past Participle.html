@@ -1,0 +1,540 @@
+<!DOCTYPE html> 
+<!-- Dissenyat per Albert Puig i escrit per Grok IA -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Irregular Verbs – Past & Past Participle</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    h1 {
+      color: #ffeb3b;
+      margin: 0 0 10px 0;
+      font-size: 2.2em;
+    }
+    .instructions {
+      font-size: 1.3em;
+      color: #ddd;
+      margin: 0 0 25px 0;
+    }
+    .slot-machine {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: 20px auto 0 auto;
+      max-width: 1100px;
+      position: relative;
+    }
+    .reel-container {
+      text-align: center;
+    }
+    .reel-label {
+      font-size: 1.1em;
+      color: #ffd700;
+      margin-bottom: 6px;
+    }
+    .reel {
+      width: 200px;
+      height: 160px;
+      background: #222;
+      border: 5px solid #ffd700;
+      border-radius: 16px;
+      font-size: 2.6em;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 0 10px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    #verb.reel {
+      width: 420px; /* més llarga horitzontalment */
+      height: 160px; /* més estreta verticalment */
+      font-size: 3.2em;
+      border-radius: 16px 16px 16px 16px; /* rectangular, arrodoniment igual a dalt i baix, però petit */
+    }
+     .reel::after {
+      content: none; /* sense ratlla horitzontal al mig */
+    } 
+    #spin-btn {
+      font-size: 1.8em;
+      padding: 18px 60px;
+      background: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+      margin-left: 20px;
+    }
+    #spin-btn:hover { background: #c2185b; transform: scale(1.05); }
+    /* hr.separator {
+      border: none;
+      height: 4px;
+      background: linear-gradient(to right, transparent, #ffd700, transparent);
+      margin: 25px auto 40px auto;
+      max-width: 80%;
+    } */
+    #answer-area {
+      margin: 30px 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    .input-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .input-group label {
+      font-size: 1.3em;
+      color: #ffd700;
+    }
+    input[type="text"] {
+      font-size: 1.6em;
+      padding: 12px;
+      width: 300px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 2px solid #ffd700;
+      background: #222;
+      color: #fff;
+      text-align: center;
+    }
+    #check-btn {
+      font-size: 1.8em;
+      padding: 16px 60px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+      margin-left: 20px;
+      align-self: flex-end;
+    }
+    #check-btn:hover { background: #388e3c; transform: scale(1.05); }
+    #result {
+      font-size: 1.7em;
+      margin: 25px auto;
+      max-width: 90%;
+      min-height: 120px;
+      padding: 25px;
+      background: #1a1a1a;
+      border-radius: 12px;
+      border: 2px solid #ffd700;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(255,215,0,0.15);
+    }
+    .correct { color: #8bc34a; font-weight: bold; font-size: 1.5em; }
+    .wrong { color: #f44336; font-weight: bold; font-size: 1.4em; }
+    #bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(17,17,17,0.95);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 1.5em;
+      color: #ffeb3b;
+      z-index: 100;
+      border-top: 3px solid #ffd700;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.5);
+    }
+    #bottom-bar div {
+      flex: 1;
+      text-align: center;
+    }
+    #perfect-celebration {
+      font-size: 3em;
+      color: #ffeb3b;
+      font-weight: bold;
+      text-shadow: 0 0 15px #ffd700;
+      margin: 30px 0 20px 0;
+      display: none;
+    }
+    .balloon {
+      position: absolute;
+      width: 35px;
+      height: 45px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background-color: red;
+      bottom: -60px;
+      animation: floatUp 10s linear infinite;
+      box-shadow: 0 6px 6px rgba(0,0,0,0.4);
+    }
+    .balloon::after {
+      content: '';
+      position: absolute;
+      width: 2px;
+      height: 25px;
+      background-color: #fff;
+      bottom: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-120vh); opacity: 0; }
+    }
+    #restart-btn {
+      font-size: 1.8em;
+      padding: 16px 70px;
+      background: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin: 30px auto;
+      display: none;
+    }
+    #restart-btn:hover { background: #c2185b; transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <h1>Irregular Verbs – Past & Past Participle</h1>
+  <p class="instructions">Spin the verb and write the Past Simple and Past Participle!</p>
+
+  <div class="slot-machine">
+    <div class="reel-container">
+      <div class="reel-label">Infinitive</div>
+      <div class="reel" id="verb">?</div>
+    </div>
+    <button id="spin-btn" onclick="spin()">Spin 🎰</button>
+  </div>
+
+  <!--   <hr class="separator"> -->
+
+  <div id="answer-area">
+    <div class="input-group" id="normal-inputs">
+      <div>
+        <label>Past Simple</label><br>
+        <input type="text" id="past-simple" placeholder=" ">
+      </div>
+      <div>
+        <label>Past Participle</label><br>
+        <input type="text" id="past-participle" placeholder=" ">
+      </div>
+      <button id="check-btn" onclick="checkAnswer()">Check</button>
+    </div>
+
+    <div class="input-group" id="be-inputs" style="display:none;">
+      <div>
+        <label>Past singular (I/he/she/it)</label><br>
+        <input type="text" id="be-singular" placeholder=" ">
+      </div>
+      <div>
+        <label>Past plural (you/we/they)</label><br>
+        <input type="text" id="be-plural" placeholder=" ">
+      </div>
+      <div>
+        <label>Past Participle</label><br>
+        <input type="text" id="be-pp" placeholder=" ">
+      </div>
+      <button id="check-btn" onclick="checkAnswer()">Check</button>
+    </div>
+  </div>
+
+  <div id="result">— Spin the verb and write the forms! —</div>
+
+  <div id="perfect-celebration"></div>
+  <button id="restart-btn" onclick="restartGame()">Restart Game</button>
+
+  <div id="bottom-bar">
+    <div id="timer">Time: 20:00</div>
+    <div id="score">Score: 0</div>
+    <div id="verbs-left">Verbs left: 0 / 0</div>
+  </div>
+
+  <script>
+    // Configuració fàcil de modificar
+    const GAME_DURATION_MINUTES = 20;
+    const GAME_DURATION_SECONDS = GAME_DURATION_MINUTES * 60;
+
+    const verbs = [
+      {base: "be", simple: "was/were", participle: "been", special: true},
+      {base: "become", simple: "became", participle: "become"},
+      {base: "begin", simple: "began", participle: "begun"},
+      {base: "blow", simple: "blew", participle: "blown"},
+      {base: "break", simple: "broke", participle: "broken"},
+      {base: "bring", simple: "brought", participle: "brought"},
+      {base: "build", simple: "built", participle: "built"},
+      {base: "burst", simple: "burst", participle: "burst"},
+      {base: "buy", simple: "bought", participle: "bought"},
+      {base: "catch", simple: "caught", participle: "caught"},
+      {base: "choose", simple: "chose", participle: "chosen"},
+      {base: "come", simple: "came", participle: "come"},
+      {base: "cut", simple: "cut", participle: "cut"},
+      {base: "deal", simple: "dealt", participle: "dealt"},
+      {base: "do", simple: "did", participle: "done"},
+      {base: "drink", simple: "drank", participle: "drunk"},
+      {base: "drive", simple: "drove", participle: "driven"},
+      {base: "eat", simple: "ate", participle: "eaten"},
+      {base: "fall", simple: "fell", participle: "fallen"},
+      {base: "feed", simple: "fed", participle: "fed"},
+      {base: "feel", simple: "felt", participle: "felt"},
+      {base: "fight", simple: "fought", participle: "fought"},
+      {base: "find", simple: "found", participle: "found"},
+      {base: "fly", simple: "flew", participle: "flown"},
+      {base: "forbid", simple: "forbade", participle: "forbidden"},
+      {base: "forget", simple: "forgot", participle: "forgotten"},
+      {base: "forgive", simple: "forgave", participle: "forgiven"},
+      {base: "freeze", simple: "froze", participle: "frozen"},
+      {base: "get", simple: "got", participle: "gotten"},
+      {base: "give", simple: "gave", participle: "given"},
+      {base: "go", simple: "went", participle: "gone"},
+      {base: "grow", simple: "grew", participle: "grown"},
+      {base: "have", simple: "had", participle: "had"},
+      {base: "hear", simple: "heard", participle: "heard"},
+      {base: "hide", simple: "hid", participle: "hidden"},
+      {base: "hold", simple: "held", participle: "held"},
+      {base: "hurt", simple: "hurt", participle: "hurt"},
+      {base: "keep", simple: "kept", participle: "kept"},
+      {base: "know", simple: "knew", participle: "known"},
+      {base: "lay", simple: "laid", participle: "laid"},
+      {base: "lead", simple: "led", participle: "led"},
+      {base: "leave", simple: "left", participle: "left"},
+      {base: "let", simple: "let", participle: "let"},
+      {base: "lie", simple: "lay", participle: "lain"},
+      {base: "lose", simple: "lost", participle: "lost"},
+      {base: "make", simple: "made", participle: "made"},
+      {base: "meet", simple: "met", participle: "met"},
+      {base: "pay", simple: "paid", participle: "paid"},
+      {base: "quit", simple: "quit", participle: "quit"},
+      {base: "read", simple: "read", participle: "read"},
+      {base: "ride", simple: "rode", participle: "ridden"},
+      {base: "ring", simple: "rang", participle: "rung"},
+      {base: "rise", simple: "rose", participle: "risen"},
+      {base: "run", simple: "ran", participle: "run"},
+      {base: "say", simple: "said", participle: "said"},
+      {base: "see", simple: "saw", participle: "seen"},
+      {base: "seek", simple: "sought", participle: "sought"},
+      {base: "sell", simple: "sold", participle: "sold"},
+      {base: "send", simple: "sent", participle: "sent"},
+      {base: "shake", simple: "shook", participle: "shaken"},
+      {base: "shine", simple: "shone", participle: "shone"},
+      {base: "sing", simple: "sang", participle: "sung"},
+      {base: "sit", simple: "sat", participle: "sat"},
+      {base: "sleep", simple: "slept", participle: "slept"},
+      {base: "speak", simple: "spoke", participle: "spoken"},
+      {base: "spend", simple: "spent", participle: "spent"},
+      {base: "spring", simple: "sprang", participle: "sprung"},
+      {base: "stand", simple: "stood", participle: "stood"},
+      {base: "steal", simple: "stole", participle: "stolen"},
+      {base: "swim", simple: "swam", participle: "swum"},
+      {base: "swing", simple: "swung", participle: "swung"},
+      {base: "take", simple: "took", participle: "taken"},
+      {base: "teach", simple: "taught", participle: "taught"},
+      {base: "tear", simple: "tore", participle: "torn"},
+      {base: "tell", simple: "told", participle: "told"},
+      {base: "think", simple: "thought", participle: "thought"},
+      {base: "throw", simple: "threw", participle: "thrown"},
+      {base: "understand", simple: "understood", participle: "understood"},
+      {base: "wake", simple: "woke", participle: "woken"},
+      {base: "wear", simple: "wore", participle: "worn"},
+      {base: "win", simple: "won", participle: "won"},
+      {base: "write", simple: "wrote", participle: "written"}
+    ];
+
+    let currentVerb = null;
+    let score = 0;
+    let correctAnswers = 0;
+    let incorrectAnswers = 0;
+    let attempts = 0;
+    let timeLeft = GAME_DURATION_SECONDS;
+    let timerInterval = null;
+    let gameStarted = false;
+    let completedVerbs = new Set();
+    const totalVerbs = verbs.length;
+
+    function getRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function normalize(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function updateScore() {
+      document.getElementById("score").innerText = "Score: " + score;
+    }
+
+    function updateVerbsLeft() {
+      const left = totalVerbs - completedVerbs.size;
+      document.getElementById("verbs-left").innerText = "Verbs left: " + left + " / " + totalVerbs;
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById("timer").innerText = "Time: " + minutes.toString().padStart(2, '0') + ":" + seconds.toString().padStart(2, '0');
+      if (timeLeft > 0) timeLeft--;
+      else endGame("time");
+    }
+
+    function startTimer() {
+      if (!timerInterval) {
+        timerInterval = setInterval(updateTimer, 1000);
+      }
+    }
+
+    function spin() {
+      if (!gameStarted) {
+        gameStarted = true;
+        startTimer();
+      }
+
+      const reel = document.getElementById("verb");
+      reel.textContent = "🎰";
+      document.getElementById("answer-area").style.display = "none";
+      document.getElementById("result").innerHTML = "Spinning... 🎰";
+
+      setTimeout(() => {
+        let available = verbs.filter(v => !completedVerbs.has(v.base));
+
+        if (available.length === 0) {
+          endGame("completed");
+          return;
+        }
+
+        currentVerb = getRandom(available);
+        reel.textContent = currentVerb.base;
+
+        if (currentVerb.special) {
+          document.getElementById("normal-inputs").style.display = "none";
+          document.getElementById("be-inputs").style.display = "flex";
+        } else {
+          document.getElementById("normal-inputs").style.display = "flex";
+          document.getElementById("be-inputs").style.display = "none";
+        }
+
+        document.getElementById("result").innerHTML = "Write the Past Simple and Past Participle!";
+        document.getElementById("answer-area").style.display = "flex";
+
+        document.querySelectorAll('#answer-area input').forEach(input => input.value = "");
+        if (currentVerb.special) {
+          document.getElementById("be-singular")?.focus();
+        } else {
+          document.getElementById("past-simple")?.focus();
+        }
+
+        updateVerbsLeft();
+      }, 900);
+    }
+
+    function checkAnswer() {
+      if (!currentVerb) return;
+
+      let correct = false;
+      let feedback = "";
+
+      if (currentVerb.special) {
+        const singular = normalize(document.getElementById("be-singular").value);
+        const plural = normalize(document.getElementById("be-plural").value);
+        const pp = normalize(document.getElementById("be-pp").value);
+
+        if (singular === "was" && plural === "were" && pp === "been") {
+          correct = true;
+        } else {
+          feedback = `Incorrect.<br>Correct: was (singular), were (plural), been (Past Participle)`;
+        }
+      } else {
+        const simple = normalize(document.getElementById("past-simple").value);
+        const pp = normalize(document.getElementById("past-participle").value);
+
+        if (simple === normalize(currentVerb.simple) && pp === normalize(currentVerb.participle)) {
+          correct = true;
+        } else {
+          feedback = `Incorrect.<br>Correct: ${currentVerb.simple} / ${currentVerb.participle}`;
+        }
+      }
+
+      attempts++;
+      const resultDiv = document.getElementById("result");
+
+      if (correct) {
+        score += 1;
+        correctAnswers++;
+        completedVerbs.add(currentVerb.base);
+        resultDiv.innerHTML = `<div class="correct">Correct!<br>Well done! (+1 point)</div><br>` +
+          `Verb: <span style="color:#ffeb3b">${currentVerb.base}</span> → ${currentVerb.simple} / ${currentVerb.participle}`;
+
+        if (completedVerbs.size === totalVerbs) endGame("completed");
+      } else {
+        score -= 2;
+        incorrectAnswers++;
+        resultDiv.innerHTML = `<div class="wrong">Incorrect. (-2 points)</div><br>` + feedback;
+      }
+
+      updateScore();
+      updateVerbsLeft();
+    }
+
+    function endGame(reason) {
+      clearInterval(timerInterval);
+      document.getElementById("spin-btn").disabled = true;
+      document.getElementById("check-btn").disabled = true;
+      document.getElementById("answer-area").style.display = "none";
+
+      let msg = reason === "time" ? "Time's up!" : "All verbs completed!";
+      if (reason === "completed" && score === totalVerbs) celebratePerfect();
+
+      const acc = attempts > 0 ? Math.round((correctAnswers / attempts) * 100) : 0;
+      document.getElementById("result").innerHTML = `<div style="font-size:1.8em; color:#ffeb3b;">${msg}</div><br>` +
+        `Final Score: ${score}<br>Attempts: ${attempts}<br>Correct: ${correctAnswers}<br>Incorrect: ${incorrectAnswers}<br>Accuracy: ${acc}%<br>Verbs completed: ${completedVerbs.size} / ${totalVerbs}`;
+
+      document.getElementById("restart-btn").style.display = "block";
+    }
+
+    function celebratePerfect() {
+      document.getElementById("perfect-celebration").innerHTML = "Perfect Score! You're a grammar master!";
+      document.getElementById("perfect-celebration").style.display = "block";
+
+      for (let i = 0; i < 20; i++) {
+        let b = document.createElement("div");
+        b.className = "balloon";
+        b.style.left = Math.random() * 100 + "vw";
+        b.style.backgroundColor = `hsl(${Math.random()*360},100%,70%)`;
+        b.style.animationDuration = (Math.random()*5 + 5) + "s";
+        b.style.animationDelay = Math.random() * 5 + "s";
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 15000);
+      }
+    }
+
+    function restartGame() {
+      location.reload();
+    }
+
+    // Inicialització
+    updateScore();
+    updateVerbsLeft();
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    document.getElementById("timer").innerText = `Time: ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    document.getElementById("answer-area").style.display = "none";
+    document.getElementById("verb").textContent = "";
+  </script>
+</body>
+</html>

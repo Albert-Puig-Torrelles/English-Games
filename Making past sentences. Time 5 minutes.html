@@ -1,0 +1,476 @@
+﻿<!DOCTYPE html>
+<!-- Dissenyat per Albert Puig -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Irregular Verbs Past Simple Slot Machine</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 { color: #ffeb3b; margin-bottom: 10px; }
+    .instructions { font-size: 1.2em; color: #ddd; margin-bottom: 20px; }
+    .slot-machine {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px auto;
+      max-width: 1100px;
+      align-items: center;
+      position: relative;
+      padding-bottom: 20px;
+    }
+    .reel-label {
+      font-size: 1.1em;
+      color: #ffd700;
+      margin-bottom: 5px;
+    }
+    .reel {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      background: #222;
+      border: 5px solid #ffd700;
+      border-radius: 15px;
+      font-size: 2.8em;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+      padding: 0 10px;
+      box-sizing: border-box;
+    }
+    #verb.reel, #object.reel {
+      width: 260px;
+      font-size: 2.8em;
+    }
+    #type.reel {
+      font-size: 4em;
+    }
+    #spin-btn {
+      font-size: 1.7em;
+      padding: 14px 50px;
+      background: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-left: 20px;
+      align-self: center;
+    }
+    #spin-btn:hover { background: #c2185b; }
+    #check-area {
+      margin: 25px 0;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+    }
+    #user-answer {
+      font-size: 1.5em;
+      padding: 12px;
+      width: 70%;
+      max-width: 700px;
+      border-radius: 8px;
+      border: 2px solid #ffd700;
+      background: #222;
+      color: #fff;
+    }
+    #check-btn {
+      font-size: 1.7em;
+      padding: 14px 50px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    #check-btn:hover { background: #388e3c; }
+    #result {
+      font-size: 1.6em;
+      margin: 20px auto;
+      max-width: 90%; /* Més ample a banda i banda */
+      min-height: 120px; /* Una mica més estret */
+      padding: 20px;
+      background: #1a1a1a;
+      border-radius: 12px;
+      border: 2px solid #ffd700;
+      line-height: 1.5;
+    }
+    .correct { color: #8bc34a; font-weight: bold; font-size: 1.4em; }
+    .wrong { color: #f44336; font-weight: bold; font-size: 1.3em; }
+    #bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(17,17,17,0.9);
+      padding: 15px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 1.5em;
+      color: #ffeb3b;
+      z-index: 10;
+      border-top: 2px solid #ffd700;
+    }
+    #bottom-bar div {
+      flex: 1;
+      text-align: center;
+    }
+    #perfect-celebration {
+      font-size: 2.5em;
+      color: #ffeb3b;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ffd700;
+      margin: 20px 0;
+      display: none;
+    }
+    .balloon {
+      position: absolute;
+      width: 30px;
+      height: 40px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background-color: red;
+      bottom: -50px;
+      animation: floatUp 10s linear infinite;
+      box-shadow: 0 5px 5px rgba(0,0,0,0.3);
+    }
+    .balloon::after {
+      content: '';
+      position: absolute;
+      width: 2px;
+      height: 20px;
+      background-color: #fff;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-100vh); opacity: 0; }
+    }
+    #restart-btn {
+      font-size: 1.7em;
+      padding: 14px 50px;
+      background: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin: 20px auto;
+      display: none;
+    }
+    #restart-btn:hover { background: #c2185b; }
+  </style>
+</head>
+<body>
+
+  <h1>Irregular Verbs Past Simple Slot Machine</h1>
+  <p class="instructions">Spin the reels and write the correct sentence!</p>
+
+  <div class="slot-machine">
+    <div>
+      <div class="reel-label">Subject</div>
+      <div class="reel" id="person">?</div>
+    </div>
+    <div>
+      <div class="reel-label">Infinitive</div>
+      <div class="reel" id="verb">?</div>
+    </div>
+    <div>
+      <div class="reel-label">Object</div>
+      <div class="reel" id="object">?</div>
+    </div>
+    <div>
+      <div class="reel-label">Type</div>
+      <div class="reel" id="type">?</div>
+    </div>
+    <button id="spin-btn" onclick="spin()">Spin 🎰</button>
+  </div>
+
+  <div id="check-area">
+    <input type="text" id="user-answer" placeholder="Type your sentence here">
+    <button id="check-btn" onclick="checkAnswer()">Check</button>
+  </div>
+
+  <div id="result">— Spin the reels and try to write the sentence! —</div>
+
+  <div id="perfect-celebration"></div>
+  <button id="restart-btn" onclick="restartGame()">Restart Game</button>
+
+  <div id="bottom-bar">
+    <div id="timer">Time: 20:00</div>
+    <div id="score">Score: 0</div>
+    <div id="phrases-left">Phrases left: 0 / 0</div>
+  </div>
+
+  <script>
+    // Configuració fàcil de modificar
+    const GAME_DURATION_MINUTES = 5;  // Canvia aquest número per ajustar el temps total del joc (en minuts)
+    const GAME_DURATION_SECONDS = GAME_DURATION_MINUTES * 60;
+
+    const persons = ["I", "You", "He", "She", "It", "We", "They"];
+
+    const verbs = [
+      {base: "be", past: "was/were", objects: ["happy", "at home", "friends", "tired"]},
+      {base: "become", past: "became", objects: ["a doctor", "famous", "friends", "rich"]},
+      {base: "begin", past: "began", objects: ["the game", "the meeting", "school", "the race"]},
+      {base: "blow", past: "blew", objects: ["a balloon", "the candle", "bubbles", "the whistle"]},
+      // ... afegeix aquí la resta de verbs amb els seus 4 complements lògics
+      // Per exemple:
+      {base: "buy", past: "bought", objects: ["a new car", "some books", "tickets", "groceries"]},
+      {base: "drink", past: "drank", objects: ["water", "coffee", "juice", "wine"]},
+      // Continua amb tots els verbs que tens (els 66 + els nous)
+    ];
+
+    const types = [
+      {name: "Affirmative", code: "affirm", icon: "✅", color: "#4caf50"},
+      {name: "Negative", code: "neg", icon: "❌", color: "#f44336"},
+      {name: "Interrogative", code: "quest", icon: "❓", color: "#fff"}
+    ];
+
+    let currentCorrectPhrase = "";
+    let currentKey = "";
+    let score = 0;
+    let correctAnswers = 0;
+    let incorrectAnswers = 0;
+    let attempts = 0;
+    let timeLeft = GAME_DURATION_SECONDS;
+    let timerInterval = null;
+    let gameStarted = false;
+    let completedCombinations = new Set();
+    const totalCombinations = verbs.length * types.length;
+
+    function getRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function normalize(str) {
+      let normalized = str.trim().toLowerCase().replace(/\s+/g, ' ');
+      normalized = normalized.replace(/\bdidn't\b/g, "did not");
+      normalized = normalized.replace(/\bwasn't\b/g, "was not");
+      normalized = normalized.replace(/\bweren't\b/g, "were not");
+      return normalized;
+    }
+
+    function updateScore() {
+      document.getElementById("score").innerText = "Score: " + score;
+    }
+
+    function updatePhrasesLeft() {
+      const left = totalCombinations - completedCombinations.size;
+      document.getElementById("phrases-left").innerText = "Phrases left: " + left + " / " + totalCombinations;
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById("timer").innerText = "Time: " + minutes.toString().padStart(2, '0') + ":" + seconds.toString().padStart(2, '0');
+      if (timeLeft > 0) timeLeft--;
+      else endGame("time");
+    }
+
+    function startTimer() {
+      if (!timerInterval) {
+        timerInterval = setInterval(updateTimer, 1000);
+      }
+    }
+
+    function spin() {
+      if (!gameStarted) {
+        gameStarted = true;
+        startTimer();
+      }
+
+      const reels = [
+        document.getElementById("person"),
+        document.getElementById("verb"),
+        document.getElementById("object"),
+        document.getElementById("type")
+      ];
+
+      reels.forEach(r => r.textContent = "🎰");
+      document.getElementById("check-area").style.display = "none";
+      document.getElementById("result").innerHTML = "Spinning... 🎰";
+
+      setTimeout(() => {
+        let availableCombinations = [];
+        verbs.forEach(verb => {
+          types.forEach(type => {
+            const key = verb.base + '_' + type.code;
+            if (!completedCombinations.has(key)) {
+              availableCombinations.push({verb, type});
+            }
+          });
+        });
+
+        if (availableCombinations.length === 0) {
+          endGame("completed");
+          return;
+        }
+
+        const {verb, type} = getRandom(availableCombinations);
+        const obj = getRandom(verb.objects);
+        const person = getRandom(persons);
+
+        reels[0].textContent = person;
+        reels[1].textContent = verb.base;
+        reels[2].textContent = obj;
+        reels[3].innerHTML = `<span style="color: ${type.color}">${type.icon}</span>`;
+
+        let phrase = "";
+        let lowerPerson = person.toLowerCase();
+
+        if (verb.base === "be") {
+          let bePast = (["I", "He", "She", "It"].includes(person)) ? "was" : "were";
+
+          if (type.code === "affirm") {
+            phrase = `${person} ${bePast} ${obj}.`;
+          } else if (type.code === "neg") {
+            phrase = `${person} ${bePast} not ${obj}.`;
+          } else { // quest
+            phrase = `${bePast.charAt(0).toUpperCase() + bePast.slice(1)} ${lowerPerson} ${obj}?`;
+          }
+        } else {
+          // Verbs normals (regla general amb did)
+          if (type.code === "affirm") {
+            phrase = `${person} ${verb.past} ${obj}.`;
+          } else if (type.code === "neg") {
+            phrase = `${person} did not ${verb.base} ${obj}.`;
+          } else {
+            phrase = `Did ${lowerPerson} ${verb.base} ${obj}?`;
+          }
+        }
+
+currentCorrectPhrase = phrase;  
+        currentKey = verb.base + '_' + type.code;
+
+        document.getElementById("result").innerHTML = "Look at the reels and write the correct sentence!";
+        document.getElementById("check-area").style.display = "flex";
+        document.getElementById("user-answer").value = "";
+        document.getElementById("user-answer").focus();
+
+        updatePhrasesLeft();
+      }, 900);
+    }
+
+    function checkAnswer() {
+      const userInput = document.getElementById("user-answer").value;
+      const userNorm = normalize(userInput);
+      let correctNorm = normalize(currentCorrectPhrase);
+
+      if (correctNorm.includes("did not")) {
+        const alternative = correctNorm.replace("did not", "didn't");
+        if (userNorm === alternative) userNorm = correctNorm;
+      }
+
+      attempts++;
+      const resultDiv = document.getElementById("result");
+
+      if (userNorm === correctNorm) {
+        score += 1;
+        correctAnswers++;
+        completedCombinations.add(currentKey);
+        resultDiv.innerHTML = `<div class="correct">Correct!<br>Well done! (+1 point)</div><br>` +
+          `Sentence: <span style="color:#ffeb3b">${currentCorrectPhrase}</span>`;
+
+        if (completedCombinations.size === totalCombinations) {
+          endGame("completed");
+        }
+      } else {
+        score -= 2;
+          incorrectAnswers++;
+          let feedback = `<div class="wrong">Incorrect. (-2 points)</div><br>` +
+            `The correct sentence was:<br><span style="color:#ffeb3b">${currentCorrectPhrase}</span>`;
+
+        // Cas 1: verbs normals amb "did not"
+        if (currentCorrectPhrase.includes("did not")) {
+          feedback += `<br>(or: ${currentCorrectPhrase.replace("did not", "didn't")})`;
+        }
+
+        // Cas 2: verb "be" en negativa
+        else if (currentCorrectPhrase.includes("was not") || currentCorrectPhrase.includes("were not")) {
+          let contracted = currentCorrectPhrase.replace("was not", "wasn't").replace("were not", "weren't");
+          feedback += `<br>(or: ${contracted})`;
+        }
+
+        resultDiv.innerHTML = feedback;
+      }
+
+      updateScore();
+      updatePhrasesLeft();
+    }
+
+    function endGame(reason) {
+      clearInterval(timerInterval);
+      document.getElementById("spin-btn").disabled = true;
+      document.getElementById("check-btn").disabled = true;
+      document.getElementById("check-area").style.display = "none";
+
+      let message = "";
+      if (reason === "time") {
+        message = "Time's up!";
+      } else if (reason === "completed") {
+        message = "Congratulations! You've completed all combinations!";
+        if (score === totalCombinations) {
+          celebratePerfect();
+        }
+      }
+
+      const accuracy = attempts > 0 ? Math.round((correctAnswers / attempts) * 100) : 0;
+      document.getElementById("result").innerHTML = `<div style="font-size:1.8em; color:#ffeb3b;">${message}</div><br>` +
+        `Final Score: ${score}<br>` +
+        `Attempts: ${attempts}<br>` +
+        `Correct: ${correctAnswers}<br>` +
+        `Incorrect: ${incorrectAnswers}<br>` +
+        `Accuracy: ${accuracy}%<br>` +
+        `Phrases completed: ${completedCombinations.size} / ${totalCombinations}`;
+
+      document.getElementById("restart-btn").style.display = "block";
+    }
+
+    function celebratePerfect() {
+      document.getElementById("perfect-celebration").innerHTML = "Perfect Score! You're a grammar master!";
+      document.getElementById("perfect-celebration").style.display = "block";
+
+      for (let i = 0; i < 20; i++) {
+        let balloon = document.createElement("div");
+        balloon.className = "balloon";
+        balloon.style.left = Math.random() * 100 + "vw";
+        balloon.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+        balloon.style.animationDuration = (Math.random() * 5 + 5) + "s";
+        balloon.style.animationDelay = Math.random() * 5 + "s";
+        document.body.appendChild(balloon);
+        setTimeout(() => balloon.remove(), 15000);
+      }
+    }
+
+    function restartGame() {
+      location.reload();
+    }
+
+    // Inicialització
+    updateScore();
+    updatePhrasesLeft();
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    document.getElementById("timer").innerText = "Time: " + minutes.toString().padStart(2, '0') + ":" + seconds.toString().padStart(2, '0');
+    document.getElementById("check-area").style.display = "none";
+    ['person', 'verb', 'object', 'type'].forEach(id => document.getElementById(id).textContent = '');
+  </script>
+
+</body>
+</html>
